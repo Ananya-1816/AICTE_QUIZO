@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>QUIZO</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: lavender;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background-color: #fff8dc;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      width: 700px;
+      max-width: 95%;
+      text-align: center;
+    }
+    h2 { font-size: 28px; margin-bottom: 20px; }
+    input, select {
+      width: 90%; padding: 12px; margin: 12px 0;
+      border-radius: 10px; border: 2px solid #ccc; font-size: 16px;
+    }
+    button {
+      background-color: purple; color: white;
+      padding: 14px 30px; border: none;
+      border-radius: 10px; cursor: pointer; font-size: 18px; margin-top: 15px;
+    }
+    button:hover { background-color: darkmagenta; }
+    .hidden { display: none; }
+    .question { margin: 20px 0; text-align: left; font-size: 18px; }
+    .options label { display: block; margin: 6px 0; }
+    #timer { font-weight: bold; margin-bottom: 20px; font-size: 20px; color: red; }
+    #result { font-size: 22px; font-weight: bold; margin-top: 20px; }
+    .answerReview {
+      text-align: left; margin-top: 20px;
+      background: #f0f0f0; padding: 15px; border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div class="container" id="loginPage">
+    <h2>Sign In</h2>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Quiz Selection Page -->
+  <div class="container hidden" id="quizPage">
+    <h2>Welcome to QUIZO 🎉</h2>
+    <p>Select Subject & Grade</p>
+
+    <label>Subject:</label>
+    <select id="subject">
+      <option>Maths</option>
+      <option>Science</option>
+      <option>English</option>
+    </select><br>
+
+    <label>Grade:</label>
+    <select id="grade">
+      <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+      <option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+      <option>9th</option><option>10th</option>
+    </select><br>
+
+    <button onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <!-- Quiz Questions Page -->
+  <div class="container hidden" id="questionPage">
+    <h2 id="quizTitle"></h2>
+    <div id="timer">Time Left: 60s</div>
+    <form id="quizForm"></form>
+    <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+    <p id="result"></p>
+    <div id="answerReview" class="answerReview"></div>
+  </div>
+
+  <script>
+    const quizData = {
+      "Maths": {
+        "1st":[
+          {q:"2 + 2 = ?", options:["3","4","5","6"], answer:"4"},
+          {q:"5 - 3 = ?", options:["1","2","3","0"], answer:"2"},
+          {q:"1 + 6 = ?", options:["7","6","5","8"], answer:"7"},
+          {q:"10 - 7 = ?", options:["2","3","4","5"], answer:"3"},
+          {q:"3 + 3 = ?", options:["5","6","7","4"], answer:"6"},
+          {q:"8 - 5 = ?", options:["2","1","3","4"], answer:"3"}
+        ],
+        "2nd":[
+          {q:"12 ÷ 3 = ?", options:["2","3","4","5"], answer:"4"},
+          {q:"15 - 7 = ?", options:["7","8","9","10"], answer:"8"},
+          {q:"9 + 6 = ?", options:["14","15","16","13"], answer:"15"},
+          {q:"20 ÷ 5 = ?", options:["2","3","4","5"], answer:"4"},
+          {q:"11 - 9 = ?", options:["1","2","3","4"], answer:"2"},
+          {q:"7 + 8 = ?", options:["14","15","16","13"], answer:"15"}
+        ],
+        "3rd":[
+          {q:"25 ÷ 5 = ?", options:["4","5","6","7"], answer:"5"},
+          {q:"13 + 7 = ?", options:["19","20","21","18"], answer:"20"},
+          {q:"18 - 9 = ?", options:["8","9","10","7"], answer:"9"},
+          {q:"3 × 4 = ?", options:["11","12","13","14"], answer:"12"},
+          {q:"14 + 6 = ?", options:["19","20","21","22"], answer:"20"},
+          {q:"21 ÷ 7 = ?", options:["2","3","4","5"], answer:"3"}
+        ],
+        "4th":[
+          {q:"36 ÷ 6 = ?", options:["4","5","6","7"], answer:"6"},
+          {q:"15 × 2 = ?", options:["25","30","35","40"], answer:"30"},
+          {q:"42 ÷ 7 = ?", options:["5","6","7","8"], answer:"6"},
+          {q:"50 - 28 = ?", options:["20","21","22","23"], answer:"22"},
+          {q:"12 × 4 = ?", options:["48","46","44","42"], answer:"48"},
+          {q:"60 ÷ 10 = ?", options:["5","6","7","8"], answer:"6"}
+        ],
+        "5th":[
+          {q:"45 ÷ 5 = ?", options:["7","8","9","10"], answer:"9"},
+          {q:"18 × 3 = ?", options:["52","54","56","58"], answer:"54"},
+          {q:"100 - 37 = ?", options:["62","63","64","65"], answer:"63"},
+          {q:"72 ÷ 8 = ?", options:["7","8","9","10"], answer:"9"},
+          {q:"24 × 2 = ?", options:["46","47","48","49"], answer:"48"},
+          {q:"55 ÷ 11 = ?", options:["4","5","6","7"], answer:"5"}
+        ],
+        "6th":[
+          {q:"7² = ?", options:["48","49","50","51"], answer:"49"},
+          {q:"81 ÷ 9 = ?", options:["8","9","10","11"], answer:"9"},
+          {q:"12 × 12 = ?", options:["142","144","146","148"], answer:"144"},
+          {q:"125 ÷ 25 = ?", options:["4","5","6","7"], answer:"5"},
+          {q:"9³ = ?", options:["728","729","730","731"], answer:"729"},
+          {q:"50% of 200 = ?", options:["90","95","100","105"], answer:"100"}
+        ],
+        "7th":[
+          {q:"Square root of 64 = ?", options:["6","7","8","9"], answer:"8"},
+          {q:"15% of 200 = ?", options:["25","30","35","40"], answer:"30"},
+          {q:"(-5) + 8 = ?", options:["2","3","4","5"], answer:"3"},
+          {q:"7 × (-3) = ?", options:["-20","-21","-22","-23"], answer:"-21"},
+          {q:"100 ÷ 0.5 = ?", options:["150","200","250","300"], answer:"200"},
+          {q:"Value of π (approx) = ?", options:["3.14","3.2","3.5","3"], answer:"3.14"}
+        ],
+        "8th":[
+          {q:"Cube of 5 = ?", options:["125","150","175","200"], answer:"125"},
+          {q:"Simple Interest on 1000 at 10% for 2 yrs = ?", options:["100","150","200","250"], answer:"200"},
+          {q:"HCF of 24 and 36 = ?", options:["6","8","12","18"], answer:"12"},
+          {q:"LCM of 12 and 18 = ?", options:["24","36","48","60"], answer:"36"},
+          {q:"(a+b)² = ?", options:["a²+b²+2ab","a²+b²","a²+2ab","a²-ab"], answer:"a²+b²+2ab"},
+          {q:"7⁴ = ?", options:["2400","2401","2500","2501"], answer:"2401"}
+        ],
+        "9th":[
+          {q:"√121 = ?", options:["9","10","11","12"], answer:"11"},
+          {q:"(x+2)(x+3) = ?", options:["x²+6x+5","x²+5x+6","x²+5x+5","x²+6x+6"], answer:"x²+5x+6"},
+          {q:"Area of triangle with base 10, height 8 = ?", options:["30","35","40","45"], answer:"40"},
+          {q:"Surface area of cube (side=5) = ?", options:["100","125","150","150"], answer:"150"},
+          {q:"Volume of cuboid (2×3×4) = ?", options:["20","22","23","24"], answer:"24"},
+          {q:"x²=25 → x=?", options:["±4","±5","±6","±7"], answer:"±5"}
+        ],
+        "10th":[
+          {q:"Quadratic formula roots: ax²+bx+c=0 → ?", options:["-b±√(b²-4ac)/2a","-b±√(b²-4ac)/a","b±√(b²-4ac)/2a","-b±√(b²-2ac)/2a"], answer:"-b±√(b²-4ac)/2a"},
+          {q:"sin²θ+cos²θ = ?", options:["0","1","2","θ"], answer:"1"},
+          {q:"Slope of line parallel to y=3x+2 = ?", options:["2","3","4","5"], answer:"3"},
+          {q:"Median of [2,4,6,8,10] = ?", options:["4","5","6","7"], answer:"6"},
+          {q:"Probability of head in fair coin = ?", options:["1/4","1/2","1/3","2/3"], answer:"1/2"},
+          {q:"log₁₀100 = ?", options:["1","2","3","0"], answer:"2"}
+        ]
+      },
+      "Science": {
+        "1st":[
+          {q:"The Sun is a ?", options:["Planet","Star","Moon","Cloud"], answer:"Star"},
+          {q:"Which can fly?", options:["Dog","Fish","Bird","Cat"], answer:"Bird"},
+          {q:"We drink ___ to live", options:["Juice","Water","Soda","Tea"], answer:"Water"},
+          {q:"Plants make food using?", options:["Light","Soil","Rocks","Wind"], answer:"Light"},
+          {q:"Largest organ in human body?", options:["Heart","Skin","Liver","Brain"], answer:"Skin"},
+          {q:"Which lives in water?", options:["Cow","Dog","Fish","Lion"], answer:"Fish"}
+        ],
+        "2nd":[
+          {q:"Which planet is Red Planet?", options:["Venus","Earth","Mars","Jupiter"], answer:"Mars"},
+          {q:"Baby frog is called?", options:["Kitten","Cub","Tadpole","Pup"], answer:"Tadpole"},
+          {q:"Organ that pumps blood?", options:["Liver","Kidney","Heart","Lungs"], answer:"Heart"},
+          {q:"Gas we inhale?", options:["O₂","CO₂","N₂","He"], answer:"O₂"},
+          {q:"Evaporation turns water into?", options:["Ice","Gas","Stone","Liquid"], answer:"Gas"},
+          {q:"Our Earth revolves around?", options:["Moon","Sun","Mars","Venus"], answer:"Sun"}
+        ],
+        "3rd":[
+          {q:"Gas for photosynthesis?", options:["O₂","CO₂","N₂","H₂"], answer:"CO₂"},
+          {q:"Smallest bone?", options:["Femur","Stapes","Tibia","Ulna"], answer:"Stapes"},
+          {q:"Force pulling objects?", options:["Magnet","Gravity","Friction","Air"], answer:"Gravity"},
+          {q:"Star group?", options:["Constellation","Planet","Galaxy","Asteroid"], answer:"Constellation"},
+          {q:"Energy from sun?", options:["Solar","Wind","Water","Coal"], answer:"Solar"},
+          {q:"Liquid to solid?", options:["Melting","Freezing","Evaporation","Condensation"], answer:"Freezing"}
+        ],
+        "4th":[
+          {q:"Gas essential for breathing?", options:["O₂","N₂","CO₂","H₂"], answer:"O₂"},
+          {q:"Process by which plants lose water?", options:["Photosynthesis","Respiration","Transpiration","Evaporation"], answer:"Transpiration"},
+          {q:"Earth's natural satellite?", options:["Sun","Moon","Mars","Venus"], answer:"Moon"},
+          {q:"Nearest star to Earth?", options:["Alpha Centauri","Sun","Proxima","Sirius"], answer:"Sun"},
+          {q:"Hardest substance?", options:["Gold","Iron","Diamond","Silver"], answer:"Diamond"},
+          {q:"Digestive juice in stomach?", options:["HCl","NaCl","KCl","H₂O"], answer:"HCl"}
+        ],
+        "5th":[
+          {q:"Planet known as Morning star?", options:["Venus","Earth","Mars","Jupiter"], answer:"Venus"},
+          {q:"Gas in photosynthesis?", options:["O₂","CO₂","N₂","He"], answer:"CO₂"},
+          {q:"Plant parts making seeds?", options:["Leaves","Stem","Flower","Root"], answer:"Flower"},
+          {q:"Blood cells carrying O₂?", options:["RBC","WBC","Platelets","Plasma"], answer:"RBC"},
+          {q:"Powerhouse of cell?", options:["Nucleus","Mitochondria","Ribosome","Golgi"], answer:"Mitochondria"},
+          {q:"Largest planet?", options:["Earth","Mars","Saturn","Jupiter"], answer:"Jupiter"}
+        ],
+        "6th":[
+          {q:"Metal that is liquid at room temp?", options:["Iron","Mercury","Gold","Silver"], answer:"Mercury"},
+          {q:"Plant process to make food?", options:["Respiration","Photosynthesis","Excretion","Evaporation"], answer:"Photosynthesis"},
+          {q:"Chemical formula of water?", options:["H₂","O₂","H₂O","CO₂"], answer:"H₂O"},
+          {q:"Vertebrates have?", options:["Backbone","No bones","Scales","Shell"], answer:"Backbone"},
+          {q:"Bones in adult human?", options:["206","208","210","212"], answer:"206"},
+          {q:"Force resisting motion?", options:["Gravity","Friction","Magnet","Tension"], answer:"Friction"}
+        ],
+        "7th":[
+          {q:"Acid in lemon?", options:["Acetic","Citric","Lactic","HCl"], answer:"Citric"},
+          {q:"Blood circulation discovered by?", options:["Newton","Darwin","Harvey","Einstein"], answer:"Harvey"},
+          {q:"Speed = ?", options:["Dist/Time","Time/Dist","Mass/Time","Work/Time"], answer:"Dist/Time"},
+          {q:"Light travels fastest in?", options:["Air","Glass","Water","Vacuum"], answer:"Vacuum"},
+          {q:"Metal attracted to magnet?", options:["Gold","Silver","Iron","Copper"], answer:"Iron"},
+          {q:"Lens used in microscope?", options:["Convex","Concave","Plane","Prism"], answer:"Convex"}
+        ],
+        "8th":[
+          {q:"Newton’s 3rd Law?", options:["F=ma","For every action…","Energy cons.","Gravitation"], answer:"For every action…"},
+          {q:"pH of neutral solution?", options:["6","7","8","9"], answer:"7"},
+          {q:"Mode of heat in solids?", options:["Conduction","Convection","Radiation","All"], answer:"Conduction"},
+          {q:"Rusting needs?", options:["Water+O₂","CO₂","N₂","Heat"], answer:"Water+O₂"},
+          {q:"Device to measure current?", options:["Voltmeter","Ammeter","Ohmmeter","Thermometer"], answer:"Ammeter"},
+          {q:"Earth’s axis tilt?", options:["23.5°","25°","30°","15°"], answer:"23.5°"}
+        ],
+        "9th":[
+          {q:"Unit of work?", options:["Joule","Watt","Newton","Pascal"], answer:"Joule"},
+          {q:"Charge unit?", options:["Volt","Ampere","Coulomb","Ohm"], answer:"Coulomb"},
+          {q:"Acceleration due to gravity?", options:["8.8","9.8","10.8","11.8"], answer:"9.8"},
+          {q:"Laws of motion by?", options:["Einstein","Newton","Faraday","Galileo"], answer:"Newton"},
+          {q:"Heat transfer in vacuum?", options:["Conduction","Convection","Radiation","None"], answer:"Radiation"},
+          {q:"Sound cannot travel in?", options:["Air","Water","Vacuum","Steel"], answer:"Vacuum"}
+        ],
+        "10th":[
+          {q:"Law of conservation of energy?", options:["Energy lost","Energy created","Energy conserved","Energy destroyed"], answer:"Energy conserved"},
+          {q:"Speed of light?", options:["3×10⁸","3×10⁶","3×10⁵","3×10⁴"], answer:"3×10⁸"},
+          {q:"SI unit of power?", options:["Watt","Joule","Newton","Pascal"], answer:"Watt"},
+          {q:"DNA stands for?", options:["Deoxyribo Nucleic Acid","Dioxy Nucleic Acid","Deoxy Neuron Acid","None"], answer:"Deoxyribo Nucleic Acid"},
+          {q:"Acid in stomach?", options:["H₂SO₄","HCl","HNO₃","NaCl"], answer:"HCl"},
+          {q:"Planet with rings?", options:["Earth","Mars","Jupiter","Saturn"], answer:"Saturn"}
+        ]
+      },
+      "English": {
+        "1st":[
+          {q:"Opposite of big?", options:["Tall","Small","Huge","Wide"], answer:"Small"},
+          {q:"I ___ a dog.", options:["has","have","had","haves"], answer:"have"},
+          {q:"Plural of cat?", options:["cats","cates","cat","catz"], answer:"cats"},
+          {q:"She ___ going to school.", options:["is","are","am","be"], answer:"is"},
+          {q:"He ___ my friend.", options:["am","is","are","was"], answer:"is"},
+          {q:"We ___ happy.", options:["is","am","are","was"], answer:"are"}
+        ],
+        "2nd":[
+          {q:"Past of eat?", options:["ate","eated","eats","eaten"], answer:"ate"},
+          {q:"Synonym of happy?", options:["Sad","Glad","Angry","Mad"], answer:"Glad"},
+          {q:"Opposite of hot?", options:["Cold","Warm","Heat","Cool"], answer:"Cold"},
+          {q:"Correct: She ___ a pen.", options:["have","has","had","having"], answer:"has"},
+          {q:"Plural of child?", options:["childs","children","childes","childrens"], answer:"children"},
+          {q:"He ___ playing football.", options:["is","are","am","be"], answer:"is"}
+        ],
+        "3rd":[
+          {q:"Antonym of fast?", options:["Quick","Slow","Speed","Rapid"], answer:"Slow"},
+          {q:"She ___ a book yesterday.", options:["read","reads","reading","readed"], answer:"read"},
+          {q:"Synonym of smart?", options:["Clever","Dull","Lazy","Slow"], answer:"Clever"},
+          {q:"We ___ going to market.", options:["is","are","am","was"], answer:"are"},
+          {q:"He ___ his homework.", options:["do","did","done","does"], answer:"did"},
+          {q:"Plural of mouse?", options:["mouses","mouse","mice","mices"], answer:"mice"}
+        ],
+        "4th":[
+          {q:"Opposite of begin?", options:["Start","Open","End","Stop"], answer:"End"},
+          {q:"Synonym of pretty?", options:["Ugly","Beautiful","Bad","Tall"], answer:"Beautiful"},
+          {q:"She ___ singing a song.", options:["is","are","was","be"], answer:"is"},
+          {q:"Plural of tooth?", options:["tooths","teeth","tooth","toothies"], answer:"teeth"},
+          {q:"Past of go?", options:["gone","went","going","goed"], answer:"went"},
+          {q:"We ___ to park.", options:["go","went","going","goes"], answer:"went"}
+        ],
+        "5th":[
+          {q:"Synonym of cold?", options:["Hot","Warm","Chilly","Cool"], answer:"Chilly"},
+          {q:"Antonym of near?", options:["Far","Close","Around","Beside"], answer:"Far"},
+          {q:"She ___ the letter.", options:["writes","wrote","write","written"], answer:"wrote"},
+          {q:"He ___ late yesterday.", options:["is","was","are","were"], answer:"was"},
+          {q:"Plural of foot?", options:["foots","feet","footes","footies"], answer:"feet"},
+          {q:"We ___ English.", options:["study","studied","studies","studying"], answer:"study"}
+        ],
+        "6th":[
+          {q:"Antonym of brave?", options:["Coward","Fearless","Bold","Strong"], answer:"Coward"},
+          {q:"Past of see?", options:["see","saw","seen","seeing"], answer:"saw"},
+          {q:"She ___ her homework daily.", options:["do","does","did","done"], answer:"does"},
+          {q:"Synonym of quick?", options:["Slow","Rapid","Late","Weak"], answer:"Rapid"},
+          {q:"We ___ cricket.", options:["play","plays","playing","played"], answer:"play"},
+          {q:"Plural of man?", options:["mans","men","manes","manses"], answer:"men"}
+        ],
+        "7th":[
+          {q:"Opposite of light?", options:["Dark","Bright","Shiny","Glow"], answer:"Dark"},
+          {q:"Synonym of big?", options:["Large","Small","Thin","Weak"], answer:"Large"},
+          {q:"He ___ completed the work.", options:["have","has","had","having"], answer:"has"},
+          {q:"Past of write?", options:["writed","writes","wrote","writing"], answer:"wrote"},
+          {q:"We ___ to school daily.", options:["go","goes","went","gone"], answer:"go"},
+          {q:"Plural of leaf?", options:["leafs","leaves","leafes","leafies"], answer:"leaves"}
+        ],
+        "8th":[
+          {q:"Synonym of angry?", options:["Happy","Sad","Mad","Joyful"], answer:"Mad"},
+          {q:"Antonym of old?", options:["Young","New","Fresh","Recent"], answer:"Young"},
+          {q:"She ___ completed the project.", options:["has","have","had","having"], answer:"has"},
+          {q:"Past of run?", options:["ran","runned","running","runs"], answer:"ran"},
+          {q:"Plural of woman?", options:["woman","womans","women","womens"], answer:"women"},
+          {q:"We ___ in India.", options:["live","lives","lived","living"], answer:"live"}
+        ],
+        "9th":[
+          {q:"Antonym of success?", options:["Failure","Win","Pass","Achieve"], answer:"Failure"},
+          {q:"She ___ the piano.", options:["plays","play","played","playing"], answer:"plays"},
+          {q:"Synonym of bright?", options:["Shiny","Dark","Dim","Dull"], answer:"Shiny"},
+          {q:"Past of eat?", options:["eat","eated","ate","eaten"], answer:"ate"},
+          {q:"Plural of goose?", options:["gooses","geese","goos","geeses"], answer:"geese"},
+          {q:"We ___ a movie yesterday.", options:["watch","watches","watched","watching"], answer:"watched"}
+        ],
+        "10th":[
+          {q:"Synonym of intelligent?", options:["Clever","Dull","Lazy","Weak"], answer:"Clever"},
+          {q:"Antonym of rich?", options:["Poor","Wealthy","Strong","Powerful"], answer:"Poor"},
+          {q:"She ___ to the market.", options:["go","goes","went","gone"], answer:"went"},
+          {q:"Past of speak?", options:["speaked","speaks","spoken","spoke"], answer:"spoke"},
+          {q:"Plural of ox?", options:["oxes","oxen","ox","oxs"], answer:"oxen"},
+          {q:"We ___ English daily.", options:["study","studies","studied","studying"], answer:"study"}
+        ]
+      }
+    };
+
+    let timerInterval;
+    let timeLeft = 60;
+
+    function login() {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("quizPage").classList.remove("hidden");
+    }
+
+    function startQuiz() {
+      const subject = document.getElementById("subject").value;
+      const grade = document.getElementById("grade").value;
+      const questions = quizData[subject]?.[grade];
+
+      if (!questions) {
+        alert("No questions available for this selection.");
+        return;
+      }
+
+      const quizForm = document.getElementById("quizForm");
+      quizForm.innerHTML = "";
+      questions.forEach((item, index) => {
+        let block = `<div class="question"><p>${index+1}. ${item.q}</p>`;
+        item.options.forEach(opt => {
+          block += `<label><input type="radio" name="q${index}" value="${opt}"> ${opt}</label>`;
+        });
+        block += "</div>";
+        quizForm.innerHTML += block;
+      });
+
+      document.getElementById("quizPage").classList.add("hidden");
+      document.getElementById("questionPage").classList.remove("hidden");
+      document.getElementById("quizTitle").textContent = `${subject} Quiz (${grade})`;
+
+      timeLeft = 60;
+      document.getElementById("timer").textContent = `Time Left: ${timeLeft}s`;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = `Time Left: ${timeLeft}s`;
+        if (timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(); }
+      }, 1000);
+    }
+
+    function submitQuiz() {
+      clearInterval(timerInterval);
+
+      const subject = document.getElementById("subject").value;
+      const grade = document.getElementById("grade").value;
+      const questions = quizData[subject][grade];
+
+      let score = 0, reviewHTML = "";
+
+      questions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected && selected.value === item.answer) {
+          score++;
+          reviewHTML += `<p>Q${index+1}: ✅ Correct (${item.answer})</p>`;
+        } else {
+          reviewHTML += `<p>Q${index+1}: ❌ Wrong | Correct Answer: ${item.answer}</p>`;
+        }
+      });
+
+      const percent = (score / questions.length) * 100;
+      let feedback = percent === 100 ? "🎉 Excellent! You nailed it!" :
+                     percent >= 60 ? "👍 Good job! Keep it up!" : "💪 Try again, you can improve!";
+
+      document.getElementById("result").textContent = `You scored ${score}/${questions.length}. ${feedback}`;
+      document.getElementById("answerReview").innerHTML = reviewHTML;
+    }
+  </script>
+</body>
+</html>
